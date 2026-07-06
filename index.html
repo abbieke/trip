@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🇸🇬 新加坡老饕奢華與動感之旅</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
+
+  <!-- App Header -->
+  <header class="bg-gradient-to-r from-red-500 to-rose-600 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <span class="text-2xl">🇸🇬</span>
+        <div>
+          <h1 class="text-md font-black tracking-wide">新加坡老饕奢華與動感</h1>
+          <p class="text-xs opacity-90">8/26 - 8/30 · 5天4夜互動行程</p>
+        </div>
+      </div>
+      <button onclick="resetToDefault()" class="bg-white/20 hover:bg-white/30 text-white text-xs px-2.5 py-1.5 rounded-full flex items-center gap-1 transition-all">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span>重置行程</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container (Limited to mobile width for best experience) -->
+  <main class="max-w-md mx-auto px-4 mt-4">
+
+    <!-- Quick Stats Card -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 mb-4">
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="bg-slate-50 p-2.5 rounded-xl">
+          <p class="text-slate-400 mb-0.5">總行程數</p>
+          <p id="total-tasks" class="font-bold text-lg text-slate-700">0</p>
+        </div>
+        <div class="bg-rose-50 p-2.5 rounded-xl">
+          <p class="text-rose-500 mb-0.5 font-medium">已造訪景點</p>
+          <p id="completed-tasks" class="font-bold text-lg text-rose-600">0</p>
+        </div>
+        <div class="bg-emerald-50 p-2.5 rounded-xl">
+          <p class="text-emerald-600 mb-0.5 font-medium">解鎖進度</p>
+          <p id="progress-percent" class="font-bold text-lg text-emerald-600">0%</p>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+        <div id="progress-bar" class="bg-gradient-to-r from-emerald-400 to-teal-500 h-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Sticky Tabs for Days -->
+    <div class="sticky top-[58px] bg-slate-50 py-2 z-30">
+      <div class="flex space-x-2 overflow-x-auto custom-scrollbar pb-1 -mx-4 px-4">
+        <!-- Tabs generated dynamically -->
+        <div id="day-tabs-container" class="flex space-x-2 min-w-full"></div>
+      </div>
+    </div>
+
+    <!-- Active Day Banner / Info -->
+    <div id="day-banner" class="bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-2xl p-4 shadow-md mb-4 mt-2">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="banner-date" class="text-xs text-rose-400 font-bold uppercase tracking-wider">8月26日 (一)</span>
+          <h2 id="banner-title" class="text-lg font-black mt-0.5">Day 1：抵達金沙與經典南洋味</h2>
+        </div>
+        <div class="bg-white/10 p-2.5 rounded-xl text-center min-w-[60px]">
+          <span id="banner-hotel-icon" class="block text-xl">🏨</span>
+          <span id="banner-hotel-name" class="text-[10px] font-medium block truncate max-w-[80px] mt-0.5">金沙酒店</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Filters -->
+    <div class="flex items-center justify-between mb-3 text-xs">
+      <div class="flex items-center space-x-1 overflow-x-auto custom-scrollbar py-1">
+        <button onclick="setFilter('all')" id="filter-all" class="px-3 py-1 rounded-full border border-slate-200 bg-white font-medium shadow-sm transition-all filter-btn active">全部</button>
+        <button onclick="setFilter('spot')" id="filter-spot" class="px-3 py-1 rounded-full border border-transparent bg-white/70 text-slate-500 transition-all filter-btn">🏰 景點</button>
+        <button onclick="setFilter('food')" id="filter-food" class="px-3 py-1 rounded-full border border-transparent bg-white/70 text-slate-500 transition-all filter-btn">🍜 美食</button>
+        <button onclick="setFilter('drink')" id="filter-drink" class="px-3 py-1 rounded-full border border-transparent bg-white/70 text-slate-500 transition-all filter-btn">🥤 飲品</button>
+        <button onclick="setFilter('shopping')" id="filter-shopping" class="px-3 py-1 rounded-full border border-transparent bg-white/70 text-slate-500 transition-all filter-btn">🛍️ 購物</button>
+      </div>
+      <button onclick="openAddModal()" class="flex items-center gap-1 bg-red-500 hover:bg-red-600 text-white font-bold py-1.5 px-3 rounded-full shadow-md transition-all shrink-0 ml-2">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>新增</span>
+      </button>
+    </div>
+
+    <!-- Timline / List of Items -->
+    <div id="timeline-container" class="relative pl-4 border-l-2 border-slate-200 space-y-5 py-2">
+      <!-- Generated dynamically -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-12 px-4">
+      <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="calendar" class="w-8 h-8 text-slate-400"></i>
+      </div>
+      <h3 class="font-bold text-slate-600">今天尚未安排行程</h3>
+      <p class="text-xs text-slate-400 mt-1 mb-4">點擊右上方「新增」按鈕來規劃您的專屬時間！</p>
+      <button onclick="openAddModal()" class="bg-slate-800 text-white text-xs font-bold py-2 px-4 rounded-xl shadow-sm">
+        新增第一個活動
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Floating Add Button (Mobile Friendly) -->
+  <div class="fixed bottom-6 right-6 z-40 max-w-md mx-auto">
+    <button onclick="openAddModal()" class="w-14 h-14 bg-gradient-to-br from-red-500 to-rose-600 text-white rounded-full flex items-center justify-center shadow-lg hover:shadow-xl active:scale-95 transition-all">
+      <i data-lucide="plus" class="w-6 h-6"></i>
+    </button>
+  </div>
+
+  <!-- Bottom Interactive Utility Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 py-2.5 z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.03)]">
+    <div class="max-w-md mx-auto px-6 flex justify-around items-center text-[10px] font-medium text-slate-400">
+      <button onclick="scrollToTop()" class="flex flex-col items-center space-y-1 text-rose-500">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+        <span>行程導航</span>
+      </button>
+      <button onclick="openTipsModal()" class="flex flex-col items-center space-y-1 hover:text-slate-600 transition-colors">
+        <i data-lucide="info" class="w-5 h-5"></i>
+        <span>出行貼士</span>
+      </button>
+      <button onclick="openStatsModal()" class="flex flex-col items-center space-y-1 hover:text-slate-600 transition-colors">
+        <i data-lucide="pie-chart" class="w-5 h-5"></i>
+        <span>美食統計</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal: Add / Edit Item -->
+  <div id="add-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden transition-all duration-300">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 class="font-bold text-lg text-slate-800">✨ 新增自訂行程</h3>
+        <button onclick="closeAddModal()" class="p-1 rounded-full hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <!-- Modal Form -->
+      <form id="schedule-form" onsubmit="handleFormSubmit(event)" class="p-5 space-y-4 flex-1">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">指派天數</label>
+          <select id="form-day" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option value="1">Day 1 (8/26)</option>
+            <option value="2">Day 2 (8/27)</option>
+            <option value="3">Day 3 (8/28)</option>
+            <option value="4">Day 4 (8/29)</option>
+            <option value="5">Day 5 (8/30)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">時間 (例如: 14:30)</label>
+            <input type="text" id="form-time" required placeholder="14:30" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">行程類別</label>
+            <select id="form-type" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="spot">🏰 景點散策</option>
+              <option value="food">🍜 饕客美食</option>
+              <option value="drink">🥤 手搖補給</option>
+              <option value="shopping">🛍️ 潮流購物</option>
+              <option value="hotel">🏨 奢華住宿</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">行程名稱</label>
+          <input type="text" id="form-title" required placeholder="如：喜茶 HEYTEA 下午茶" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">具體地點 / 攤位資訊</label>
+          <input type="text" id="form-location" placeholder="如：金沙購物商城 B1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">老饕備忘錄 / 美食推薦</label>
+          <textarea id="form-description" rows="3" placeholder="如：推薦點多肉葡萄，清爽消暑..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-gradient-to-r from-red-500 to-rose-600 text-white py-3 rounded-xl font-bold shadow-md hover:opacity-90 active:scale-[0.98] transition-all text-sm">
+          確認儲存行程
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Tips -->
+  <div id="tips-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[80vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="font-bold text-lg text-slate-800">🇸🇬 新加坡出行指南</h3>
+        <button onclick="closeTipsModal()" class="p-1 rounded-full hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-slate-600 leading-relaxed">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-800">
+          <span class="font-bold block mb-1">🌤️ 天氣與穿著</span>
+          新加坡四季皆夏，平均氣溫約 26-32°C。室外極熱但各大商場及冷室（如濱海灣溫室）冷氣強勁，強烈建議隨身攜帶一件薄外套。
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-emerald-800">
+          <span class="font-bold block mb-1">💳 交通與支付</span>
+          地鐵及巴士均可直接感應信用卡（Visa/Mastercard）或 Apple Pay。老巴剎、麥士威熟食中心等有些攤位只收現金或 PayNow，建議準備少量新幣現金。
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-rose-800">
+          <span class="font-bold block mb-1">🍽️ 老饕小貼士</span>
+          在熟食中心（如老巴剎）搶位子是常態，可以準備一包面紙放在桌上代表「佔位」（當地文化：Chope）。
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-blue-800">
+          <span class="font-bold block mb-1">🚇 計程車必備</span>
+          推薦下載 **Grab** 或 **Gojek** App。在新加坡用 App 叫車價格透明，非常方便。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Stats & Food Counter -->
+  <div id="stats-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[80vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between sticky top-0 bg-white">
+        <h3 class="font-bold text-lg text-slate-800">📊 老饕成就解鎖</h3>
+        <button onclick="closeStatsModal()" class="p-1 rounded-full hover:bg-slate-100 text-slate-400">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5">
+        <p class="text-xs text-slate-500">看看這趟行程安排了多少驚人的南洋美食饗宴！</p>
+        
+        <div class="space-y-3">
+          <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🥩</span>
+              <div>
+                <span class="font-bold text-slate-700 block">南洋沙嗲 / 肉骨茶</span>
+                <span class="text-[10px] text-slate-400">老巴剎沙嗲、CMY沙嗲、松發肉骨茶</span>
+              </div>
+            </div>
+            <span class="bg-rose-100 text-rose-700 font-black text-xs px-2.5 py-1 rounded-full">3 頓</span>
+          </div>
+
+          <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🦀</span>
+              <div>
+                <span class="font-bold text-slate-700 block">星級海鮮 / 海南雞</span>
+                <span class="text-[10px] text-slate-400">珍寶黑胡椒蟹、Chatterbox海南雞</span>
+              </div>
+            </div>
+            <span class="bg-rose-100 text-rose-700 font-black text-xs px-2.5 py-1 rounded-full">2 頓</span>
+          </div>
+
+          <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🥤</span>
+              <div>
+                <span class="font-bold text-slate-700 block">手搖與補給飲料</span>
+                <span class="text-[10px] text-slate-400">喜茶*2、霸王茶姬、椰子奶昔、KOI</span>
+              </div>
+            </div>
+            <span class="bg-teal-100 text-teal-700 font-black text-xs px-2.5 py-1 rounded-full">5 杯</span>
+          </div>
+
+          <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+            <div class="flex items-center gap-2">
+              <span class="text-xl">🍧</span>
+              <div>
+                <span class="font-bold text-slate-700 block">常民甜品與傳統點心</span>
+                <span class="text-[10px] text-slate-400">阿秋甜品、喜園厚吐司、街邊威化冰淇淋</span>
+              </div>
+            </div>
+            <span class="bg-amber-100 text-amber-700 font-black text-xs px-2.5 py-1 rounded-full">3 頓</span>
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-red-500 to-rose-600 text-white p-4 rounded-2xl text-center shadow-md">
+          <p class="text-xs uppercase tracking-wider opacity-90 font-bold">美食戰力值</p>
+          <h4 class="text-2xl font-black mt-1">SSS 級老饕殿堂</h4>
+          <p class="text-[11px] opacity-80 mt-1">此行程覆蓋了高檔奢華與常民小吃，是絕無冷場的頂級吃貨路線！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Alert Container -->
+  <div id="alert-toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg z-50 flex items-center gap-2 transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-none">
+    <span id="toast-message">提示訊息</span>
+  </div>
+
+  <script>
+    // Initial static data
+    const defaultSchedules = [
+      // Day 1
+      { id: "101", day: 1, time: "14:00", type: "hotel", title: "辦理入住與小憩", location: "濱海灣金沙酒店 (Marina Bay Sands)", description: "辦理入住，並在極致奢華的客房內稍作休息，為晚上的行程養精蓄銳。", completed: false },
+      { id: "102", day: 1, time: "15:30", type: "food", title: "喜園咖啡店 下午茶", location: "美芝路 37 號", description: "傳奇老字號！必點：外酥內軟的招牌咖椰牛油厚吐司 + 古早味半熟蛋 + 炭香南洋黑咖啡。", completed: false },
+      { id: "103", day: 1, time: "16:45", type: "drink", title: "喜茶 HEYTEA 補給", location: "金沙購物商城 B1", description: "順路買一杯手搖之王，推薦「芝芝芝芝」系列或清爽多肉系列。", completed: false },
+      { id: "104", day: 1, time: "18:00", type: "spot", title: "濱海灣花園戶外夕陽散策", location: "濱海灣花園 Gardens by the Bay", description: "散步至溫室外圍，捕捉金沙酒店與超級樹在夕陽餘暉下逐漸點燈的魔幻時刻。", completed: false },
+      { id: "105", day: 1, time: "19:30", type: "food", title: "老巴剎戶外沙嗲街與魚丸麵", location: "Lau Pa Sat (首推 7、8 號攤)", description: "在百年鐘樓下，大啖現烤炭火沙嗲與信記魚丸麵，配上一杯清涼現榨甘蔗檸檬！", completed: false },
+      
+      // Day 2
+      { id: "201", day: 2, time: "11:30", type: "food", title: "Chatterbox 殿堂海南雞", location: "新加坡希爾頓酒店 5 樓", description: "享用肉質肥美細嫩、雞油飯飽滿高雅的五星級殿堂海南雞飯。", completed: false },
+      { id: "202", day: 2, time: "13:30", type: "spot", title: "哈利波特：魔法幻境 展覽", location: "聖淘沙大體育場 (亞洲首站)", description: "沉浸式互動展，揮動互動魔杖解鎖黑魔法防禦術教室與萬應室，極度震撼！", completed: false },
+      { id: "203", day: 2, time: "15:30", type: "spot", title: "Skyline Luge 斜坡滑車", location: "聖淘沙英比奧山頂", description: "搭乘空中吊椅登頂，隨後坐上滑車順著重力山道急速滑下，體驗速度與海風。", completed: false },
+      { id: "204", day: 2, time: "17:00", type: "drink", title: "Mr. Coconut 椰子奶昔", location: "聖淘沙捷運站出口", description: "出島時來一杯超高人氣奶昔，內含清脆椰肉，瞬間降溫去暑！", completed: false },
+      { id: "205", day: 2, time: "18:00", type: "spot", title: "牛車水大廈常民文化散策", location: "牛車水 Chinatown", description: "感受傳統中式街道風情，適合購買特色紀念品與參觀佛牙寺。", completed: false },
+      { id: "206", day: 2, time: "18:30", type: "food", title: "168 CMY Satay 鳳梨沙嗲", location: "牛車水大廈 #02-168", description: "當地人激推！特製鳳梨泥沙嗲，帶著微微酸甜香氣，極致解膩好滋味。", completed: false },
+      { id: "207", day: 2, time: "20:30", type: "food", title: "阿秋甜品 招牌楊枝甘露", location: "阿秋甜品 (Bugis 店)", description: "最道地、層次豐富的楊枝甘露與雙皮奶，為一整天畫下甜蜜句點。", completed: false },
+
+      // Day 3
+      { id: "301", day: 3, time: "11:30", type: "food", title: "高記客家釀豆腐", location: "烏節路附近", description: "清甜黃豆高湯搭配每日新鮮手做魚漿餡料，極致清爽無負擔。", completed: false },
+      { id: "302", day: 3, time: "13:00", type: "spot", title: "烏節路潮流精華散策", location: "Orchard Road (Design Orchard)", description: "漫步於林蔭大道與當代原創設計孵化基地，參觀最新潮流單品。", completed: false },
+      { id: "303", day: 3, time: "14:00", type: "food", title: "Uncle Chieng 威化餅乾冰淇淋", location: "義安城 (高島屋) 前街邊攤", description: "正宗新加坡街頭小吃！推薦「薄荷巧克力」口味夾脆口威化餅。", completed: false },
+      { id: "304", day: 3, time: "14:30", type: "drink", title: "霸王茶姬 伯牙絕弦", location: "orchardgateway (Somerset)", description: "喝一杯清爽的茉莉雪芽鮮奶茶，滿口芬芳，回甘無窮。", completed: false },
+      { id: "305", day: 3, time: "15:15", type: "shopping", title: "GOELIA (歌莉婭) 質感開逛", location: "偉樂坊 (Wheelock Place) B1", description: "【特別新增行程】鑑賞高質感天然面料與當代時尚女裝，設計簡約高級。", completed: false },
+      { id: "306", day: 3, time: "16:45", type: "drink", title: "喜茶 HEYTEA 多肉葡萄", location: "ION Orchard B4", description: "穿過連通道直奔 ION B4，多肉葡萄加入飽滿葡萄肉，清涼解渴！", completed: false },
+      { id: "307", day: 3, time: "17:30", type: "spot", title: "讚美廣場 CHIJMES 散策", location: "讚美廣場", description: "欣賞優雅的純白哥德式教堂建築，拍下如童話般的歐洲風情照片。", completed: false },
+      { id: "308", day: 3, time: "19:00", type: "food", title: "珍寶海鮮 國寶級黑胡椒蟹大餐", location: "ION Orchard 4 樓", description: "大啖裹滿香濃黑胡椒醬汁的肥美斯里蘭卡蟹，外殼酥香、蟹肉細嫩爆汁！", completed: false },
+
+      // Day 4
+      { id: "401", day: 4, time: "09:00", type: "food", title: "松發肉骨茶 經典白湯", location: "克拉碼頭創始店", description: "享用大蒜胡椒香氣濃郁的潮州式白湯肉骨茶，湯頭可無限續加！", completed: false },
+      { id: "402", day: 4, time: "10:30", type: "spot", title: "加東 Katong 歷史繽紛散策", location: "坤成路 (Koon Seng Road)", description: "漫步欣賞一整排粉嫩馬卡龍色調、刻有精緻雕花的傳統娘惹店屋建築群。", completed: false },
+      { id: "403", day: 4, time: "12:00", type: "food", title: "美芝律蝦麵 大蝦麵與魚餅", location: "加東老字號", description: "大蝦肉質鮮甜紮實、高湯鑊氣十足，記得加點西刀魚餅沾特製辣醬！", completed: false },
+      { id: "404", day: 4, time: "13:30", type: "drink", title: "THE KOI 黃金珍珠奶茶", location: "i12 Katong B1", description: "買好帶上計程車，不繞路直奔濱海灣溫室區，無縫接軌下個行程。", completed: false },
+      { id: "405", day: 4, time: "14:30", type: "spot", title: "濱海灣雙溫室奇幻之旅", location: "花穹 Flower Dome & 雲霧林 Cloud Forest", description: "午後冷室避暑！觀賞震撼的 35 米室內魔幻瀑布與來自世界各地的珍稀植物。", completed: false },
+      { id: "406", day: 4, time: "19:45", type: "spot", title: "超級樹空中走廊璀璨燈光秀", location: "OCBC Skyway (空中走廊)", description: "登上 22 公尺高的空中走廊，在半空中近距離感受磅礴交響樂與璀璨光影秀。", completed: false },
+      { id: "407", day: 4, time: "20:30", type: "drink", title: "金沙高空爵士奢華夜", location: "金沙 55 樓 御酒軒 (Residence Bar)", description: "金沙住客專屬。在現場 Live 爵士樂與無敵都市天際線夜景中，優雅品味微醺雞尾酒。", completed: false },
+
+      // Day 5
+      { id: "501", day: 5, time: "10:00", type: "hotel", title: "享受自然醒與從容收拾", location: "濱海灣金沙酒店 (Marina Bay Sands)", description: "享受頂級床寢與晨光，緩慢收拾行李並辦理退房、寄放行李。", completed: false },
+      { id: "502", day: 5, time: "12:00", type: "food", title: "一家潮州魚湯 極致鮮魚湯", location: "麥士威熟食中心 Maxwell Food Centre", description: "厚切現燙新鮮魚片搭配純魚骨與薑絲熬煮的極致清澈高湯。最純粹的食材甘甜，為旅程完美收尾。", completed: false },
+      { id: "503", day: 5, time: "14:00", type: "spot", title: "樟宜機場星耀樟宜觀瀑", location: "星耀樟宜 Jewel Changi Airport", description: "回台前欣賞氣勢磅礴的室內雨漩渦（Rain Vortex），購買斑蘭蛋糕等伴手禮後完美賦歸！", completed: false }
+    ];
+
+    const dayMeta = {
+      1: { date: "8月26日 (一)", title: "Day 1：抵達金沙・傳統情懷午茶與老巴剎沙嗲夜", hotel: "金沙酒店", hotelIcon: "🏨" },
+      2: { date: "8月27日 (二)", title: "Day 2：烏節路殿堂海南雞 ➔ 聖淘沙魔幻巫師與滑車", hotel: "金沙酒店", hotelIcon: "🏨" },
+      3: { date: "8月28日 (三)", title: "Day 3：烏節潮流精華與 GOELIA 開逛 ➔ 國寶黑胡椒蟹", hotel: "金沙酒店", hotelIcon: "🏨" },
+      4: { date: "8月29option (四)", title: "Day 4：加東繽紛娘惹散策 ➔ 濱海溫室與高空爵士夜", hotel: "金沙酒店", hotelIcon: "🏨" },
+      5: { date: "8月30日 (五)", title: "Day 5：自然醒從容打包 ➔ 極致清鮮魚湯 ➔ 歸賦", hotel: "機場/溫馨家", hotelIcon: "✈️" }
+    };
+
+    // State Variables
+    let schedules = [];
+    let currentActiveDay = 1;
+    let currentFilter = 'all';
+
+    // Initialize application state
+    function init() {
+      // Try to load from LocalStorage first, otherwise use default
+      const savedData = localStorage.getItem('sg_trip_schedules');
+      if (savedData) {
+        try {
+          schedules = JSON.parse(savedData);
+        } catch (e) {
+          schedules = [...defaultSchedules];
+        }
+      } else {
+        schedules = JSON.parse(JSON.stringify(defaultSchedules)); // deep copy
+      }
+
+      // Check current day state
+      const savedDay = localStorage.getItem('sg_trip_current_day');
+      if (savedDay) {
+        currentActiveDay = parseInt(savedDay);
+      }
+
+      renderTabs();
+      renderActiveDayInfo();
+      renderTimeline();
+      updateProgress();
+      lucide.createIcons();
+    }
+
+    // Save current state to localStorage
+    function saveState() {
+      localStorage.setItem('sg_trip_schedules', JSON.stringify(schedules));
+      localStorage.setItem('sg_trip_current_day', currentActiveDay);
+      updateProgress();
+    }
+
+    // Reset back to system default itinerary
+    function resetToDefault() {
+      if (confirm("確定要重置所有行程，還原到老饕推薦的初始設定嗎？（自訂行程將被刪除）")) {
+        schedules = JSON.parse(JSON.stringify(defaultSchedules));
+        currentActiveDay = 1;
+        currentFilter = 'all';
+        saveState();
+        renderTabs();
+        renderActiveDayInfo();
+        renderTimeline();
+        showToast("🔄 行程已恢復成官方推薦設定！");
+      }
+    }
+
+    // UI Render - Days Navigation Tabs
+    function renderTabs() {
+      const container = document.getElementById('day-tabs-container');
+      container.innerHTML = '';
+
+      for (let i = 1; i <= 5; i++) {
+        const isActive = currentActiveDay === i;
+        const tabButton = document.createElement('button');
+        tabButton.onclick = () => switchDay(i);
+        tabButton.className = `px-5 py-2.5 rounded-full text-sm font-bold transition-all whitespace-nowrap scroll-ml-4 shrink-0 shadow-sm ${
+          isActive 
+            ? 'bg-red-500 text-white shadow-red-200 shadow-md transform scale-105' 
+            : 'bg-white text-slate-500 hover:text-slate-800 border border-slate-100'
+        }`;
+        tabButton.innerHTML = `Day ${i}`;
+        container.appendChild(tabButton);
+      }
+    }
+
+    // Switch between Day 1 - Day 5
+    function switchDay(dayNum) {
+      currentActiveDay = dayNum;
+      saveState();
+      renderTabs();
+      renderActiveDayInfo();
+      renderTimeline();
+      
+      // Auto scroll active tab into view softly
+      const tabElement = document.getElementById('day-tabs-container').children[dayNum-1];
+      tabElement.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+
+    // Render Banner Info
+    function renderActiveDayInfo() {
+      const meta = dayMeta[currentActiveDay];
+      if (meta) {
+        document.getElementById('banner-date').textContent = meta.date;
+        document.getElementById('banner-title').textContent = meta.title;
+        document.getElementById('banner-hotel-name').textContent = meta.hotel;
+        document.getElementById('banner-hotel-icon').textContent = meta.hotelIcon;
+      }
+    }
+
+    // Render Timeline Items for the selected day with filter
+    function renderTimeline() {
+      const container = document.getElementById('timeline-container');
+      const emptyState = document.getElementById('empty-state');
+      container.innerHTML = '';
+
+      // Filter by current day
+      let dayItems = schedules.filter(item => item.day === currentActiveDay);
+      
+      // Sort chronologically by time
+      dayItems.sort((a, b) => {
+        return a.time.localeCompare(b.time);
+      });
+
+      // Filter by type if applicable
+      if (currentFilter !== 'all') {
+        dayItems = dayItems.filter(item => item.type === currentFilter);
+      }
+
+      if (dayItems.length === 0) {
+        container.classList.add('hidden');
+        container.classList.remove('border-l-2');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.classList.add('border-l-2');
+      emptyState.classList.add('hidden');
+
+      dayItems.forEach((item, index) => {
+        const itemCard = document.createElement('div');
+        itemCard.className = `relative mb-6 last:mb-0 transition-all duration-300 ${item.completed ? 'opacity-70' : ''}`;
+
+        // Category style mapper
+        let badgeBg = 'bg-blue-100 text-blue-800';
+        let badgeIcon = '🏰';
+        let badgeText = '景點';
+
+        if (item.type === 'food') {
+          badgeBg = 'bg-rose-100 text-rose-800';
+          badgeIcon = '🍜';
+          badgeText = '美食';
+        } else if (item.type === 'drink') {
+          badgeBg = 'bg-emerald-100 text-emerald-800';
+          badgeIcon = '🥤';
+          badgeText = '飲品';
+        } else if (item.type === 'shopping') {
+          badgeBg = 'bg-amber-100 text-amber-800';
+          badgeIcon = '🛍️';
+          badgeText = '購物';
+        } else if (item.type === 'hotel') {
+          badgeBg = 'bg-indigo-100 text-indigo-800';
+          badgeIcon = '🏨';
+          badgeText = '住宿';
+        }
+
+        itemCard.innerHTML = `
+          <!-- Timeline Bullet Indicator -->
+          <div class="absolute -left-[25px] top-1.5 w-4 h-4 rounded-full border-2 border-white shadow-sm flex items-center justify-center transition-all ${
+            item.completed ? 'bg-emerald-500 scale-110' : 'bg-red-400'
+          }">
+            ${item.completed ? '<i data-lucide="check" class="w-2.5 h-2.5 text-white stroke-[4]"></i>' : ''}
+          </div>
+
+          <!-- Card Content -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 relative overflow-hidden active:bg-slate-50/50 transition-all">
+            <!-- Swipe to Complete Gesture Mockup/Action Bar -->
+            <div class="flex items-start justify-between mb-2">
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md">${item.time}</span>
+                <span class="${badgeBg} text-[10px] font-extrabold px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                  <span>${badgeIcon}</span> <span>${badgeText}</span>
+                </span>
+              </div>
+              <div class="flex items-center space-x-1">
+                <!-- Toggle Checkbox -->
+                <button onclick="toggleItemComplete('${item.id}')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-emerald-500 transition-colors" title="${item.completed ? '標記為未完成' : '標記為已完成'}">
+                  <i data-lucide="${item.completed ? 'check-circle-2' : 'circle'}" class="w-5 h-5 ${item.completed ? 'text-emerald-500' : ''}"></i>
+                </button>
+                <!-- Delete Action -->
+                <button onclick="deleteItem('${item.id}')" class="p-1 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-red-500 transition-colors" title="刪除行程">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Title & Location -->
+            <h4 class="font-bold text-slate-800 text-[15px] leading-snug ${item.completed ? 'line-through text-slate-400' : ''}">${item.title}</h4>
+            
+            ${item.location ? `
+              <div class="flex items-center space-x-1 text-xs text-slate-400 mt-1.5">
+                <i data-lucide="map-pin" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                <span class="truncate">${item.location}</span>
+              </div>
+            ` : ''}
+
+            <!-- Details Description -->
+            ${item.description ? `
+              <p class="text-xs text-slate-500 mt-2 pt-2 border-t border-dashed border-slate-100 leading-relaxed">${item.description}</p>
+            ` : ''}
+          </div>
+        `;
+        container.appendChild(itemCard);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Toggle complete status
+    function toggleItemComplete(id) {
+      const index = schedules.findIndex(item => item.id === id);
+      if (index !== -1) {
+        schedules[index].completed = !schedules[index].completed;
+        saveState();
+        renderTimeline();
+        showToast(schedules[index].completed ? "✅ 恭喜解鎖一個行程！" : "✏️ 已重置為未造訪狀態");
+      }
+    }
+
+    // Delete specific itinerary item
+    function deleteItem(id) {
+      const index = schedules.findIndex(item => item.id === id);
+      if (index !== -1) {
+        const itemTitle = schedules[index].title;
+        if (confirm(`確定要將「${itemTitle}」從行程中刪除嗎？`)) {
+          schedules.splice(index, 1);
+          saveState();
+          renderTimeline();
+          showToast("🗑️ 行程已成功移除");
+        }
+      }
+    }
+
+    // Update Top Stat Metrics
+    function updateProgress() {
+      const total = schedules.length;
+      const completed = schedules.filter(item => item.completed).length;
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('total-tasks').textContent = total;
+      document.getElementById('completed-tasks').textContent = completed;
+      document.getElementById('progress-percent').textContent = `${percent}%`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+    }
+
+    // Filter Controls
+    function setFilter(type) {
+      currentFilter = type;
+      
+      // Update UI classes
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-red-500', 'text-white', 'border-red-500', 'active', 'border-transparent');
+        btn.classList.add('bg-white/70', 'text-slate-500', 'border-transparent');
+      });
+
+      const activeBtn = document.getElementById(`filter-${type}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white/70', 'text-slate-500', 'border-transparent');
+        activeBtn.classList.add('bg-red-500', 'text-white', 'border-red-500', 'active');
+      }
+
+      renderTimeline();
+    }
+
+    // ================= FORM & MODAL ACTIONS =================
+
+    // Open Add Schedule Modal
+    function openAddModal() {
+      const modal = document.getElementById('add-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden'; // Lock background scroll
+      // Auto pre-select current active day
+      document.getElementById('form-day').value = currentActiveDay;
+      
+      // Reset inputs
+      document.getElementById('form-time').value = "";
+      document.getElementById('form-title').value = "";
+      document.getElementById('form-location').value = "";
+      document.getElementById('form-description').value = "";
+    }
+
+    // Close Add Modal
+    function closeAddModal() {
+      const modal = document.getElementById('add-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Form submission processing
+    function handleFormSubmit(event) {
+      event.preventDefault();
+
+      const day = parseInt(document.getElementById('form-day').value);
+      const time = document.getElementById('form-time').value.trim();
+      const type = document.getElementById('form-type').value;
+      const title = document.getElementById('form-title').value.trim();
+      const location = document.getElementById('form-location').value.trim();
+      const description = document.getElementById('form-description').value.trim();
+
+      // Simple time pattern validation helper (e.g. 14:00 or 1400)
+      if (!time) {
+        alert("請填寫活動時間！");
+        return;
+      }
+
+      const newItem = {
+        id: 'user_' + Date.now(), // Generate unique ID
+        day,
+        time,
+        type,
+        title,
+        location,
+        description,
+        completed: false
+      };
+
+      schedules.push(newItem);
+      saveState();
+      
+      // Auto switch to the day where user just added item
+      if (currentActiveDay !== day) {
+        currentActiveDay = day;
+        renderTabs();
+        renderActiveDayInfo();
+      }
+      
+      renderTimeline();
+      closeAddModal();
+      showToast(`✨ 「${title}」已加入行程表！`);
+    }
+
+    // Help/Tips Modal
+    function openTipsModal() {
+      document.getElementById('tips-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTipsModal() {
+      document.getElementById('tips-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Food Achievements Stats Modal
+    function openStatsModal() {
+      document.getElementById('stats-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeStatsModal() {
+      document.getElementById('stats-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Helper: Toast message
+    function showToast(message) {
+      const toast = document.getElementById('alert-toast');
+      document.getElementById('toast-message').textContent = message;
+      
+      toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-10');
+      }, 2500);
+    }
+
+    // Scroll back to top function
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast("📍 頂部導航完成");
+    }
+
+    // Initialize on window load
+    window.onload = function() {
+      init();
+    }
+  </script>
+</body>
+</html>
